@@ -1,0 +1,19 @@
+{
+  "packages": [
+    "hobby"
+  ],
+  "info": {
+    "description": "A simple HTTP web framework for Pony",
+    "homepage": "https://github.com/ponylang/hobby",
+    "license": "BSD-2-Clause",
+    "documentation_url": "https://ponylang.github.io/hobby/",
+    "version": "0.20.0",
+    "name": "hobby"
+  },
+  "deps": [
+    {
+      "locator": "github.com/ponylang/stallion.git",
+      "version": "0.17.0"
+    }
+  ]
+}

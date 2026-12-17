@@ -1,0 +1,8 @@
+{
+  "config": {
+    "start_cards": 5,
+    "win_points": 30,
+    "colors": ["RED", "BLUE", "GREEN", "YELLOW"],
+    "values": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "SKIP", "REVERSE", "+2"]
+  }
+}

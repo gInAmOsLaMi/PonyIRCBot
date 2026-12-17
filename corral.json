@@ -1,0 +1,29 @@
+{
+  "packages": [],
+  "deps": [
+    {
+      "locator": "github.com/ponylang/livery.git",
+      "version": "0.16.0"
+    },
+    {
+      "locator": "github.com/ponylang/postgres.git",
+      "version": "0.16.0"
+    },
+    {
+      "locator": "github.com/ponylang/hobby.git",
+      "version": "0.20.0"
+    },
+    {
+      "locator": "github.com/ponylang/stallion.git",
+      "version": "0.17.0"
+    }
+  ],
+  "info": {
+    "description": "",
+    "homepage": "",
+    "license": "",
+    "documentation_url": "",
+    "version": "",
+    "name": ""
+  }
+}

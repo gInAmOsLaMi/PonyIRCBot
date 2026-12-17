@@ -1,0 +1,4 @@
+"""
+Route groups example.
+"""
+

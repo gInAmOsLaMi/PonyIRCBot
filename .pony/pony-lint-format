@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+
+if [ "$#" -ne 1 ]; then
+  echo "Usage: pony-lint-format <file.pony>" >&2
+  exit 2
+fi
+
+fixer=${PONY_LINT_FIXER:-pony_lint_fixer}
+if [ "${PONY_LINT_CORRAL:-1}" = "1" ]; then
+  "$fixer" --corral "$1" >&2
+else
+  "$fixer" "$1" >&2
+fi
+cat "$1"

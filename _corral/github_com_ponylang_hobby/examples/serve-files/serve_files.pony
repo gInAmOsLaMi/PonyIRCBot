@@ -1,0 +1,4 @@
+"""
+Static file serving example.
+"""
+

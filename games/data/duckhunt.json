@@ -1,0 +1,44 @@
+{
+  "scenarios": [
+    {
+      "name": "forest",
+      "intro": "🌲 [DUCK HUNT] Watch the forest... a duck is coming!",
+      "quack": "🦆 QUACK! The duck flew out! Type !bang (shoot) or !bef (befriend)!",
+      "hit": "🔫 BANG! {player} hit the duck!",
+      "befriend": "💖 {player} befriended the duck!",
+      "miss": "🦆 The duck flew away! No one hit it.",
+      "early": "💥 {player} fired too early! No duck yet!",
+      "points": 15
+    },
+    {
+      "name": "marsh",
+      "intro": "🌾 [DUCK HUNT] Quiet marshlands... something stirs in the reeds!",
+      "quack": "🦆 QUACK! A mallard bursts from the reeds! Type !bang (shoot) or !bef (befriend)!",
+      "hit": "🔫 BANG! {player} dropped the mallard!",
+      "befriend": "💖 {player} made friends with the mallard!",
+      "miss": "🦆 The mallard escaped into the mist! No one hit it.",
+      "early": "💥 {player} jumped the gun! No duck yet!",
+      "points": 20
+    },
+    {
+      "name": "lake",
+      "intro": "🏞️ [DUCK HUNT] Calm lake at dawn... ripples on the water!",
+      "quack": "🦆 QUACK! A teal zips across the lake! Type !bang (shoot) or !bef (befriend)!",
+      "hit": "🔫 BANG! {player} splashed the teal!",
+      "befriend": "💖 {player} shared bread with the teal!",
+      "miss": "🦆 The teal dove under! No one hit it.",
+      "early": "💥 {player} shot at reflections! No duck yet!",
+      "points": 18
+    },
+    {
+      "name": "field",
+      "intro": "🌾 [DUCK HUNT] Golden cornfield... movement in the stalks!",
+      "quack": "🦆 QUACK! A pintail rises from the corn! Type !bang (shoot) or !bef (befriend)!",
+      "hit": "🔫 BANG! {player} got the pintail!",
+      "befriend": "💖 {player} offered corn to the pintail!",
+      "miss": "🦆 The pintail vanished into the blue! No one hit it.",
+      "early": "💥 {player} shot at shadows! No duck yet!",
+      "points": 22
+    }
+  ]
+}

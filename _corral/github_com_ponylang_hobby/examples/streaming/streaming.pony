@@ -1,0 +1,4 @@
+"""
+Streaming response example.
+"""
+

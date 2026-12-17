@@ -1,0 +1,79 @@
+use stallion = "../../stallion"
+use "net"
+
+actor Main
+  new create(env: Env) =>
+    let auth = TCPListenAuth(env.root)
+    Listener(auth, "0.0.0.0", "8080", env.out)
+
+actor Listener is TCPListenerActor
+  """
+  TCP listener that creates `HeadServer` actors for each connection.
+  """
+  var _tcp_listener: TCPListener = TCPListener.none()
+  let _out: OutStream
+  let _config: stallion.ServerConfig
+  let _server_auth: TCPServerAuth
+
+  new create(
+    auth: TCPListenAuth,
+    host: String,
+    port: String,
+    out: OutStream)
+  =>
+    _out = out
+    _server_auth = TCPServerAuth(auth)
+    _config = stallion.ServerConfig(host, port)
+    _tcp_listener = TCPListener(auth, host, port, this)
+
+  fun ref _listener(): TCPListener => _tcp_listener
+
+  fun ref _on_accept(fd: U32): TCPConnectionActor =>
+    HeadServer(_server_auth, fd, _config)
+
+  fun ref _on_listening() =>
+    try
+      (let host, let port) = _tcp_listener.local_address().name()?
+      _out.print("Server listening on " + host + ":" + port)
+    else
+      _out.print("Server listening")
+    end
+
+  fun ref _on_listen_failure() =>
+    _out.print("Failed to start server")
+
+  fun ref _on_closed() =>
+    _out.print("Server closed")
+
+actor HeadServer is stallion.HTTPServerActor
+  """
+  Responds to GET with a body and to HEAD with headers only.
+  """
+  var _http: stallion.HTTPServer = stallion.HTTPServer.none()
+
+  new create(
+    auth: TCPServerAuth,
+    fd: U32,
+    config: stallion.ServerConfig)
+  =>
+    _http = stallion.HTTPServer(auth, fd, this, config)
+
+  fun ref _http_connection(): stallion.HTTPServer => _http
+
+  fun ref on_request_complete(
+    request': stallion.Request val,
+    responder: stallion.Responder)
+  =>
+    """
+    Builds a response with Content-Length, adding the body only for non-HEAD
+    requests.
+    """
+    let body: String val = "Hello, World!"
+    let response = stallion.ResponseBuilder(stallion.StatusOK)
+      .add_header("Content-Type", "text/plain")
+      .add_header("Content-Length", body.size().string())
+      .finish_headers()
+    if not (request'.method is stallion.HEAD) then
+      response.add_chunk(body)
+    end
+    responder.respond(response.build())

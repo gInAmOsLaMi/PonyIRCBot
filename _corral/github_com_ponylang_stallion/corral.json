@@ -1,0 +1,14 @@
+{
+  "packages": [
+    "stallion"
+  ],
+  "info": {
+    "description": "HTTP server for Pony",
+    "homepage": "https://github.com/ponylang/stallion",
+    "license": "BSD-2-Clause",
+    "documentation_url": "https://ponylang.github.io/stallion/",
+    "version": "0.17.0",
+    "name": "stallion"
+  },
+  "deps": []
+}

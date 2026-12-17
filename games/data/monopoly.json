@@ -1,0 +1,15 @@
+{
+  "config": {
+    "win_points": 30
+  },
+  "board": [
+    {"pos": 0, "name": "GO (Start)", "price": 0, "rent": 0},
+    {"pos": 1, "name": "Colon Street", "price": 100, "rent": 25},
+    {"pos": 2, "name": "Fuente Osmena", "price": 140, "rent": 35},
+    {"pos": 3, "name": "IT Park", "price": 200, "rent": 50},
+    {"pos": 4, "name": "Ayala Center", "price": 240, "rent": 60},
+    {"pos": 5, "name": "SM Seaside", "price": 280, "rent": 70},
+    {"pos": 6, "name": "Mactan Airport", "price": 320, "rent": 80},
+    {"pos": 7, "name": "Liloan Beach", "price": 360, "rent": 90}
+  ]
+}

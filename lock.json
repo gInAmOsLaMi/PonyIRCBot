@@ -1,0 +1,36 @@
+{
+  "locks": [
+    {
+      "locator": "github.com/ponylang/templates.git",
+      "revision": "0.6.0"
+    },
+    {
+      "locator": "github.com/ponylang/livery.git",
+      "revision": "0.16.0"
+    },
+    {
+      "locator": ".",
+      "revision": "main"
+    },
+    {
+      "locator": "github.com/ponylang/valbytes.git",
+      "revision": "0.8.0"
+    },
+    {
+      "locator": "github.com/ponylang/stallion.git",
+      "revision": "0.17.0"
+    },
+    {
+      "locator": "github.com/ponylang/postgres.git",
+      "revision": "0.16.0"
+    },
+    {
+      "locator": "github.com/ponylang/hobby.git",
+      "revision": "0.20.0"
+    },
+    {
+      "locator": "github.com/ponylang/mare.git",
+      "revision": "0.13.0"
+    }
+  ]
+}
