@@ -1,3 +1,7 @@
+# Status
+
+    Pony IRCBot is beta quality that will change frequently. Expect breaking changes. That said, you should feel comfortable using it.
+
 # PonyIRCBot
 
 An asynchronous, capability-secure IRC bot written in **Pony** (`0.78.2+`), powered by a pure-Pony **PostgreSQL 18** backend (`ponylang/postgres`) with automatic `~/.pgpass` (`0600`) generation, one-time `.ini`/`.json` bootstrap and auto-deletion, password-based PM authentication, an admin audit channel, and a multi-bot 7-game IRC engine.
