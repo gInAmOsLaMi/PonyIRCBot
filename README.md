@@ -1,6 +1,6 @@
 # Status
 
-    Pony IRCBot is beta quality that will change frequently. Expect breaking changes. That said, you should feel comfortable using it.
+Pony IRCBot is beta quality that will change frequently. Expect breaking changes. That said, you should feel comfortable using it.
 
 # PonyIRCBot
 
