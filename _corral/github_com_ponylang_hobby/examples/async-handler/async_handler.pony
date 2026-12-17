@@ -1,4 +1,0 @@
-"""
-Async handler example.
-"""
-

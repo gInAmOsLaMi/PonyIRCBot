@@ -1,4 +1,0 @@
-"""
-Signed cookie example.
-"""
-

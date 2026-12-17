@@ -1,4 +1,0 @@
-"""
-Request interceptors example.
-"""
-

@@ -1,7 +1,0 @@
-build/*
-TAGS
-tags
-.deps/*
-/_corral/
-/_repos/
-lock.json

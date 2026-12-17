@@ -1,3 +1,0 @@
-"""
-Ticker example for Livery.
-"""
