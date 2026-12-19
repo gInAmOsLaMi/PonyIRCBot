@@ -33,7 +33,7 @@ jobs:
     container:
       image: debian:13
     steps:
-      - uses: actions/checkout@v6.0.2
+      - uses: actions/checkout@v7.0.1
 
       - name: Install system build deps
         run: |
@@ -80,7 +80,7 @@ jobs:
         run: corral run -- pony-lint
 
       - name: Upload binary for smoke
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ponyircbot-binary
           path: ./PonyIRCBot
@@ -98,18 +98,22 @@ jobs:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: smokepass
           POSTGRES_DB: ponyircbot
+          # Mirror postgresql/docker-compose.yml: the pony postgres 0.16.0
+          # client cannot negotiate SCRAM (postgres:17 default) — the bot
+          # itself reports "PostgreSQL connection failed" while psql works.
+          POSTGRES_HOST_AUTH_METHOD: trust
         ports: ['5432:5432']
         options: >-
           --health-cmd "pg_isready -U postgres -d ponyircbot"
           --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
-      - uses: actions/checkout@v6.0.2
+      - uses: actions/checkout@v7.0.1
       - name: Install runtime deps
         run: |
           apt-get update -qq
           apt-get install -y -qq --no-install-recommends postgresql-client libssl3 libpq5 libatomic1
       - name: Fetch built binary
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: ponyircbot-binary
       - name: Run bot against the smoke DB
