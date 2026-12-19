@@ -142,7 +142,7 @@ jobs:
           quit_msg = ci
           version = ci
           debug = false
-          IN
+          INI
           timeout 25 ./PonyIRCBot ci-bot.ini || true
       - name: Verify schema + seed landed
         run: |
