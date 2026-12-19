@@ -67,7 +67,7 @@ actor DbStore is (pg.SessionStatusNotify & pg.ResultReceiver)
       "id, host, port, nick, ident, realname, channel, " +
       "admin_channel, owner, owner_pass, welcome_msg, quit_msg, version, debug" +
       ") VALUES (" +
-      "1, 'irc.undernet.org', '6667', 'PonyIRCBot', 'ponybot', 'Pony IRC Bot', " +
+      "1, 'irc.underx.org', '6667', 'PonyIRCBot', 'ponybot', 'Pony IRC Bot', " +
       "'#Cybergates', '#Cybergates-admin', 'gInAmOs', 'changeme123', " +
       "'Maayong adlaw! Type !games o !help', 'Salamat sa pagduwa!', '1.0.0', false" +
       ") ON CONFLICT (id) DO NOTHING;"
