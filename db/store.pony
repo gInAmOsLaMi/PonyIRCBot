@@ -555,7 +555,16 @@ actor DbStore is (pg.SessionStatusNotify & pg.ResultReceiver)
     failure: (pg.ErrorResponseMessage | pg.ClientQueryError))
   =>
     _query_mode = 0
-    _receiver.on_db_error("PostgreSQL query error.")
+    // DIAGNOSTIC: capture the real server SQL error while investigating the
+    // fresh-DB bootstrap failure. Remove once root cause is known.
+    let detail =
+      match failure
+      | let e: pg.ErrorResponseMessage =>
+        "SQLSTATE=" + e.code + " msg=" + e.message
+      | let _: pg.ClientQueryError =>
+        "client query error"
+      end
+    _receiver.on_db_error("PostgreSQL query error: " + detail)
 
   be close() =>
     match _session
