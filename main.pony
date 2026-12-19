@@ -108,7 +108,7 @@ actor Main is DbReadyReceiver
         end
       end
     end
-    ("127.0.0.1", "5436", "ponyircbot", "postgres", "")
+    ("127.0.0.1", "5436", "ponyircbot_test", "ponyircbot", "ponyircbot_test")
 
   be on_db_ready(
     cfg: BotConfig,
@@ -158,6 +158,9 @@ actor Main is DbReadyReceiver
     _env.out.print("DB ERROR: " + msg)
     match _db
     | let d: DbStore => d.close()
+    end
+    match _admin_db
+    | let d: DbAdmin => d.close()
     end
 
   fun tag _parse_vars(vars: Array[String] val): Map[String, String] =>

@@ -9,9 +9,9 @@ This package provides a web-based dashboard for PonyIRCBot using pure Pony libra
 
 | File | Purpose |
 |------|---------|
-| **`web.pony`** | Main entry point: `WebPortal` actor starting hobby/stallion HTTP server (port 8080) and livery LiveView WebSocket (port 8081) |
+| **`web.pony`** | `WebForm` primitive: form parsing + HTML escaping (used by `web_server.pony`) |
 | **`web_html.pony`** | `WebHtml` primitive rendering dark-mode HTML pages for public scoreboard, admin login, and game editor |
-| **`web_server.pony`** | (Not used — logic is in `web.pony`) |
+| **`web_server.pony`** | `WebPortal` actor: starts hobby/stallion HTTP server (port 8080) and livery LiveView WebSocket (port 8081). Used by `main.pony` (`main.pony` L130). |
 | **`live_scores.pony`** | `ScoreboardLiveView` (livery LiveView) for real-time public scoreboard via WebSocket PubSub |
 
 ## Architecture

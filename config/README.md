@@ -39,7 +39,21 @@ main.pony     irc/ircclient.pony   commands/commands.pony
 | **`version`** | `String` | Reply string sent when a user runs `/ctcp <nick> VERSION`. |
 | **`debug`** | `Bool` | Configuration flag stored from `bot.ini`. |
 
-## Loader Usage (`main.pony`)
+## Loader Usage
+
+`ConfigLoader.load` is used by `db/db_migrator.pony` for the one-time
+first-run migration: it reads `bot.ini` **`[server]`** (host, port) and
+**`[bot]`** (nick, ident, ...) and writes them into the `botconfig` table,
+then deletes `bot.ini` from disk. After migration, `main.pony` does **not**
+read `bot.ini` directly — IRC configuration is loaded from the `botconfig`
+table by `DbStore` and delivered to `Main` via `DbReadyReceiver.on_db_ready`
+(`main.pony` L113).
+
+Database credentials come from a separate source: `main.pony`
+`_bootstrap_pgpass` reads `bot.ini` **`[postgres]`** (host, port, dbname,
+user, password) and writes `~/.pgpass` (0600); `_read_pgpass` then feeds
+those values to `DbStore`. `bot.ini` therefore needs three sections on first
+run: `[postgres]`, `[server]`, `[bot]`.
 
 ```pony
 use "files"
