@@ -151,6 +151,6 @@ jobs:
       - name: Verify schema + seed landed
         run: |
           row=$(PGPASSWORD=smokepass psql -h postgres -U postgres -d ponyircbot -tAc \
-                "SELECT host || ':' || port FROM bot_config WHERE id = 1;")
-          echo "bot_config row: $row"
+                "SELECT host || ':' || port FROM botconfig WHERE id = 1;")
+          echo "botconfig row: $row"
           test -n "$row"

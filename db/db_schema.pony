@@ -3,7 +3,7 @@ primitive DbSchema
   Defines PostgreSQL table creation DDL for PonyIRCBot.
   """
   fun ddl(): String =>
-    "CREATE TABLE IF NOT EXISTS bot_config (" +
+    "CREATE TABLE IF NOT EXISTS botconfig (" +
     "id INT PRIMARY KEY DEFAULT 1, " +
     "host TEXT NOT NULL, port TEXT NOT NULL, nick TEXT NOT NULL, " +
     "ident TEXT NOT NULL, realname TEXT NOT NULL, channel TEXT NOT NULL, " +

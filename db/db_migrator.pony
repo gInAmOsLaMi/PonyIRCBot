@@ -39,7 +39,7 @@ primitive DbMigrator
     try
       let cfg = ConfigLoader.load(auth, ini_path)?
       let sql: String =
-        "INSERT INTO bot_config (id, host, port, nick, ident, realname, " +
+        "INSERT INTO botconfig (id, host, port, nick, ident, realname, " +
         "channel, admin_channel, owner, owner_pass, welcome_msg, quit_msg, " +
         "version, debug) VALUES (1, $1, $2, $3, $4, $5, $6, $7, $8, $9, " +
         "$10, $11, $12, $13) ON CONFLICT (id) DO UPDATE SET " +

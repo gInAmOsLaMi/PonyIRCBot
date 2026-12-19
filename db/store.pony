@@ -63,7 +63,7 @@ actor DbStore is (pg.SessionStatusNotify & pg.ResultReceiver)
     _step = 1
     _query_mode = 0
     let seed_cfg: String =
-      "INSERT INTO bot_config (" +
+      "INSERT INTO botconfig (" +
       "id, host, port, nick, ident, realname, channel, " +
       "admin_channel, owner, owner_pass, welcome_msg, quit_msg, version, debug" +
       ") VALUES (" +
@@ -104,7 +104,7 @@ actor DbStore is (pg.SessionStatusNotify & pg.ResultReceiver)
         pg.SimpleQuery(
           "SELECT host, port, nick, ident, realname, channel, " +
           "admin_channel, owner, owner_pass, welcome_msg, quit_msg, " +
-          "version, debug FROM bot_config WHERE id = 1"),
+          "version, debug FROM botconfig WHERE id = 1"),
         this)
     elseif _step == 2 then
       match result
@@ -127,7 +127,7 @@ actor DbStore is (pg.SessionStatusNotify & pg.ResultReceiver)
               version' = row.fields(11)?.value as String,
               debug' = row.fields(12)?.value as Bool)
         else
-          _receiver.on_db_error("Walay config sulod sa bot_config table.")
+          _receiver.on_db_error("Walay config sulod sa botconfig table.")
           return
         end
       end
