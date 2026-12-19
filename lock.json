@@ -1,11 +1,15 @@
 {
   "locks": [
     {
-      "locator": "github.com/ponylang/mare.git",
-      "revision": "0.13.0"
+      "locator": "github.com/gInAmOsLaMi/stallion.git",
+      "revision": "78d1409f398f0498902cbffdc1083823c53b1e87"
     },
     {
-      "locator": "github.com/ponylang/livery.git",
+      "locator": "github.com/ponylang/templates.git",
+      "revision": "0.6.0"
+    },
+    {
+      "locator": "github.com/gInAmOsLaMi/postgres.git",
       "revision": "0.16.0"
     },
     {
@@ -18,10 +22,14 @@
     },
     {
       "locator": "github.com/ponylang/stallion.git",
-      "revision": "78d1409f398f0498902cbffdc1083823c53b1e87"
+      "revision": "0.17.0"
     },
     {
-      "locator": "github.com/ponylang/postgres.git",
+      "locator": "github.com/gInAmOsLaMi/hobby.git",
+      "revision": "0.20.0"
+    },
+    {
+      "locator": "github.com/gInAmOsLaMi/livery.git",
       "revision": "0.16.0"
     },
     {
@@ -29,8 +37,8 @@
       "revision": "0.20.0"
     },
     {
-      "locator": "github.com/ponylang/templates.git",
-      "revision": "0.6.0"
+      "locator": "github.com/ponylang/mare.git",
+      "revision": "0.13.0"
     }
   ]
 }

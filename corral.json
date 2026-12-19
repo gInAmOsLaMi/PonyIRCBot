@@ -2,19 +2,19 @@
   "packages": [],
   "deps": [
     {
-      "locator": "github.com/ponylang/livery.git",
+      "locator": "github.com/gInAmOsLaMi/livery.git",
       "version": "0.16.0"
     },
     {
-      "locator": "github.com/ponylang/postgres.git",
+      "locator": "github.com/gInAmOsLaMi/postgres.git",
       "version": "0.16.0"
     },
     {
-      "locator": "github.com/ponylang/hobby.git",
+      "locator": "github.com/gInAmOsLaMi/hobby.git",
       "version": "0.20.0"
     },
     {
-      "locator": "github.com/ponylang/stallion.git",
+      "locator": "github.com/gInAmOsLaMi/stallion.git",
       "version": "78d1409f398f0498902cbffdc1083823c53b1e87"
     }
   ],
