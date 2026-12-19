@@ -116,19 +116,29 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: ponyircbot-binary
+      - name: Init smoke DB from canonical init script
+        # Consume postgresql/docker-init.sql (the same file dev uses via
+        # docker-entrypoint-initdb.d) so CI and dev share one source of truth.
+        # Creates the ponyircbot_test database and the ponyircbot role guarded
+        # by IF NOT EXISTS — idempotent on a disposable service DB.
+        run: |
+          PGPASSWORD=smokepass psql -h postgres -U postgres -d postgres \
+            -f postgresql/docker-init.sql
       - name: Run bot against the smoke DB
         # Generated CI-only config: DB points at the service container;
         # IRC points at 127.0.0.1:1 so the bot CANNOT touch the real
         # Undernet network or spam channels from a GitHub runner.
+        # Credentials mirror postgresql/docker-init.sql (dbname=ponyircbot_test,
+        # user=ponyircbot, password=ponyircbot_test) and the compose dev env.
         run: |
           chmod +x ./PonyIRCBot
           cat > ci-bot.ini <<'INI'
           [postgres]
           host = postgres
           port = 5432
-          dbname = ponyircbot
-          user = postgres
-          password = smokepass
+          dbname = ponyircbot_test
+          user = ponyircbot
+          password = ponyircbot_test
 
           [server]
           host = 127.0.0.1
@@ -150,7 +160,7 @@ jobs:
           timeout 25 ./PonyIRCBot ci-bot.ini || true
       - name: Verify schema + seed landed
         run: |
-          row=$(PGPASSWORD=smokepass psql -h postgres -U postgres -d ponyircbot -tAc \
+          row=$(PGPASSWORD=smokepass psql -h postgres -U postgres -d ponyircbot_test -tAc \
                 "SELECT host || ':' || port FROM botconfig WHERE id = 1;")
           echo "botconfig row: $row"
           test -n "$row"

@@ -21,6 +21,16 @@ actor DbStore is (pg.SessionStatusNotify & pg.ResultReceiver)
   var _step: USize = 0
   var _query_mode: USize = 0
   var _reload_step: USize = 0
+  // Fresh-DB bootstrap: sequential single-statement SimpleQueries. The
+  // postgres library's `_SimpleQueryInFlight.on_command_complete`
+  // (_query_state.pony:115-154) assumes single-statement semantics (it builds
+  // `rows` fresh per message, `rd` is always None for a DO block, and has two
+  // `_Unreachable()` arms that SIGILL when CommandComplete/ReadyForQuery
+  // arrive with an empty queue). Sending one statement per SimpleQuery and
+  // waiting for each result avoids the multi-statement / DO-block response
+  // that breaks the library. IF NOT EXISTS + ON CONFLICT keep this idempotent.
+  var _ddl_statements: Array[String] val = recover val Array[String] end
+  var _ddl_index: USize = 0
   var _pending_player: String = ""
   var _pending_sink: (ChatSink | None) = None
   var _pending_chan: String = ""
@@ -62,6 +72,7 @@ actor DbStore is (pg.SessionStatusNotify & pg.ResultReceiver)
   be pg_session_authenticated(session: pg.Session) =>
     _step = 1
     _query_mode = 0
+    _ddl_index = 0
     let seed_cfg: String =
       "INSERT INTO botconfig (" +
       "id, host, port, nick, ident, realname, channel, " +
@@ -71,10 +82,21 @@ actor DbStore is (pg.SessionStatusNotify & pg.ResultReceiver)
       "'#Cybergates', '#Cybergates-admin', 'gInAmOs', 'changeme123', " +
       "'Maayong adlaw! Type !games o !help', 'Salamat sa pagduwa!', '1.0.0', false" +
       ") ON CONFLICT (id) DO NOTHING;"
-    session.execute(
-      pg.SimpleQuery(
-        "DO $$ BEGIN " + DbSchema.ddl() + " " + seed_cfg + " END $$;"),
-      this)
+    // Split the DDL into individual single-statement SimpleQueries and seed
+    // botconfig as the final statement. Idempotent (IF NOT EXISTS / ON
+    // CONFLICT DO NOTHING), matching the old single DO-block behavior.
+    _ddl_statements = recover val
+      let arr = Array[String]
+      for part in DbSchema.ddl().split(";").values() do
+        if part.size() > 0 then arr.push(part) end
+      end
+      arr.push(seed_cfg)
+      arr
+    end
+    match _session
+    | let s: pg.Session =>
+      _send_next_ddl(s)
+    end
 
   be pg_session_connection_failed(
     session: pg.Session,
@@ -97,15 +119,10 @@ actor DbStore is (pg.SessionStatusNotify & pg.ResultReceiver)
     end
 
     if _step == 1 then
-      DbMigrator.run(
-        session, this, _file_auth, _ini_path, _cmds_path, _games_dir)
-      _step = 2
-      session.execute(
-        pg.SimpleQuery(
-          "SELECT host, port, nick, ident, realname, channel, " +
-          "admin_channel, owner, owner_pass, welcome_msg, quit_msg, " +
-          "version, debug FROM botconfig WHERE id = 1"),
-        this)
+      // Fresh-DB bootstrap: apply DDL + seed statements one at a time. The
+      // migrator + botconfig load run once the last statement completes.
+      _handle_ddl_result(result)
+      return
     elseif _step == 2 then
       match result
       | let rs: pg.ResultSet =>
@@ -239,6 +256,54 @@ actor DbStore is (pg.SessionStatusNotify & pg.ResultReceiver)
         end
       end
       _finish_boot()
+    end
+
+  // Fresh-DB bootstrap: apply one DDL/seed statement at a time. Each statement
+  // is a plain single-statement SimpleQuery, so the postgres library delivers
+  // exactly one CommandComplete (RowModifying) per statement — no DO-block or
+  // multi-statement response that trips _query_state.pony:115-154. Any error
+  // (pg_query_failed, or an unexpected row-returning result) goes to
+  // on_db_error; there are no crash (_Unreachable) paths here.
+  fun ref _handle_ddl_result(result: pg.Result) =>
+    match result
+    | let rs: pg.ResultSet =>
+      // DDL statements never return rows; a ResultSet here is unexpected.
+      _receiver.on_db_error("PostgreSQL query error.")
+      return
+    | let _: pg.RowModifying =>
+      _ddl_index = _ddl_index + 1
+      if _ddl_index < _ddl_statements.size() then
+        match _session
+        | let s: pg.Session =>
+          _send_next_ddl(s)
+        end
+      else
+        // All DDL + seed statements applied. Migrate ini/json seed data, then
+        // load botconfig — the same work the old single DO-block step did.
+        _step = 2
+        match _session
+        | let s: pg.Session =>
+          DbMigrator.run(
+            s, this, _file_auth, _ini_path, _cmds_path, _games_dir)
+          s.execute(
+            pg.SimpleQuery(
+              "SELECT host, port, nick, ident, realname, channel, " +
+              "admin_channel, owner, owner_pass, welcome_msg, quit_msg, " +
+              "version, debug FROM botconfig WHERE id = 1"),
+            this)
+        end
+      end
+    | let _: pg.SimpleResult =>
+      _receiver.on_db_error("PostgreSQL query error.")
+      return
+    end
+
+  fun ref _send_next_ddl(s: pg.Session) =>
+    try
+      let stmt = _ddl_statements(_ddl_index)?
+      s.execute(pg.SimpleQuery(stmt), this)
+    else
+      _receiver.on_db_error("PostgreSQL query error.")
     end
 
   fun ref _finish_boot() =>
