@@ -10,7 +10,7 @@
     },
     {
       "locator": "github.com/gInAmOsLaMi/postgres.git",
-      "revision": "0.16.0"
+      "revision": "ad43f8ca22f289ca678def91f2effaeb53c29494"
     },
     {
       "locator": ".",
