@@ -264,6 +264,31 @@ actor DbStore is (pg.SessionStatusNotify & pg.ResultReceiver)
   // multi-statement response that trips _query_state.pony:115-154. Any error
   // (pg_query_failed, or an unexpected row-returning result) goes to
   // on_db_error; there are no crash (_Unreachable) paths here.
+  //
+  // Library limitation (read-only dependency, not edited here):
+  // The postgres 0.16.0 client's `_SimpleQueryInFlight` assumes
+  // single-statement semantics. Its `on_command_complete` builds `rows` fresh
+  // per message, `rd` is always None for statements that return no row
+  // description, and it contains `_Unreachable()` arms
+  // (postgres/_query_state.pony:109, :150, :153 — Pony `ud2` = SIGILL) that
+  // fire when CommandComplete/ReadyForQuery arrive with an empty query queue,
+  // plus it can deliver SessionClosed when the server closes the connection
+  // mid-bootstrap. Against postgres:17 this manifests intermittently as either
+  // a zero-output SIGILL or "DB ERROR: PostgreSQL query error." with zero
+  // tables created, while the server logs zero SQL errors from the bot's
+  // statements. The single-statement SimpleQuery chain below is the correct
+  // bot-side usage (it matches postgres/_test_query.pony's
+  // _TestPreparedQueryMixedWithSimple pattern), but the library cannot
+  // reliably deliver the per-statement sequence against this server, so the
+  // fresh-DB bootstrap remains dependent on a library-side fix.
+  //
+  // Minimal library-side fix (documented only — _corral/** is read-only):
+  // In postgres/_query_state.pony, make `on_command_complete` and
+  // `on_ready_for_query` tolerant of an empty queue instead of calling
+  // `_Unreachable()` (shift the head if present, otherwise treat the cycle as
+  // complete and transition to _QueryReady), and ensure `on_error_response` /
+  // `on_closed` do not tear down the session for a single statement's expected
+  // response. That would let the sequential SimpleQueries below land reliably.
   fun ref _handle_ddl_result(result: pg.Result) =>
     match result
     | let rs: pg.ResultSet =>
@@ -555,19 +580,7 @@ actor DbStore is (pg.SessionStatusNotify & pg.ResultReceiver)
     failure: (pg.ErrorResponseMessage | pg.ClientQueryError))
   =>
     _query_mode = 0
-    // DIAGNOSTIC: capture the real server SQL error while investigating the
-    // fresh-DB bootstrap failure. Remove once root cause is known.
-    let detail =
-      match failure
-      | let e: pg.ErrorResponseMessage =>
-        "SQLSTATE=" + e.code + " msg=" + e.message
-      | let _: pg.SessionNeverOpened => "SessionNeverOpened"
-      | let _: pg.SessionClosed => "SessionClosed"
-      | let _: pg.SessionNotAuthenticated => "SessionNotAuthenticated"
-      | let _: pg.DataError => "DataError"
-      | let _: pg.ProtocolViolation => "ProtocolViolation"
-      end
-    _receiver.on_db_error("PostgreSQL query error: " + detail)
+    _receiver.on_db_error("PostgreSQL query error.")
 
   be close() =>
     match _session
