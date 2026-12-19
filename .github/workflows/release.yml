@@ -52,7 +52,7 @@ jobs:
           files: ./PonyIRCBot
           body: |
             linux-x86-64 (Debian 13 glibc) binary built with
-            ponyc nightly-20261215. Requires libssl + libpq at runtime
-            (`apt install libpq5 libssl3` or distro equivalents).
+            ponyc nightly-20261215. Requires libssl + libpq + libatomic at runtime
+            (`apt install libpq5 libssl3 libatomic1` or distro equivalents).
             Deploy with the usual ritual — never overwrite a running binary:
             `cp PonyIRCBot.new PATH && mv PATH` then relaunch.
