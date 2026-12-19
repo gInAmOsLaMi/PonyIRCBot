@@ -164,9 +164,9 @@ actor Main is DbReadyReceiver
     let out = Map[String, String]
     for entry in vars.values() do
       try
-        let eq = entry.find("=")?
-        let k: String = entry.substring(0, eq)
-        let v: String = entry.substring(eq + 1)
+        let eqpos = entry.find("=")?
+        let k: String = entry.substring(0, eqpos)
+        let v: String = entry.substring(eqpos + 1)
         out(k) = v
       end
     end

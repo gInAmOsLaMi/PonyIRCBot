@@ -15,9 +15,9 @@ primitive WebForm
     let pairs: Array[String] val = body.split("&")
     for pair in pairs.values() do
       try
-        let eq = pair.find("=")?
-        let k = decode(pair.substring(0, eq))
-        let v = decode(pair.substring(eq + 1))
+        let eqpos = pair.find("=")?
+        let k = decode(pair.substring(0, eqpos))
+        let v = decode(pair.substring(eqpos + 1))
         out(k) = v
       end
     end
