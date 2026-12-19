@@ -561,8 +561,11 @@ actor DbStore is (pg.SessionStatusNotify & pg.ResultReceiver)
       match failure
       | let e: pg.ErrorResponseMessage =>
         "SQLSTATE=" + e.code + " msg=" + e.message
-      | let _: pg.ClientQueryError =>
-        "client query error"
+      | let _: pg.SessionNeverOpened => "SessionNeverOpened"
+      | let _: pg.SessionClosed => "SessionClosed"
+      | let _: pg.SessionNotAuthenticated => "SessionNotAuthenticated"
+      | let _: pg.DataError => "DataError"
+      | let _: pg.ProtocolViolation => "ProtocolViolation"
       end
     _receiver.on_db_error("PostgreSQL query error: " + detail)
 
