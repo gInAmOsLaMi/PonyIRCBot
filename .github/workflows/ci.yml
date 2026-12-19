@@ -78,3 +78,75 @@ jobs:
       - name: Lint (advisory — pre-existing findings; flip to gate once clean)
         continue-on-error: true
         run: corral run -- pony-lint
+
+      - name: Upload binary for smoke
+        uses: actions/upload-artifact@v4
+        with:
+          name: ponyircbot-binary
+          path: ./PonyIRCBot
+
+  db-smoke:
+    name: Postgres smoke (disposable service DB)
+    runs-on: ubuntu-latest
+    needs: build
+    container:
+      image: debian:13
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: smokepass
+          POSTGRES_DB: ponyircbot
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ponyircbot"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v6.0.2
+      - name: Install runtime deps
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends postgresql-client libssl3 libpq5
+      - name: Fetch built binary
+        uses: actions/download-artifact@v4
+        with:
+          name: ponyircbot-binary
+      - name: Run bot against the smoke DB
+        # Generated CI-only config: DB points at the service container;
+        # IRC points at 127.0.0.1:1 so the bot CANNOT touch the real
+        # Undernet network or spam channels from a GitHub runner.
+        run: |
+          chmod +x ./PonyIRCBot
+          cat > ci-bot.ini <<'INI'
+          [postgres]
+          host = postgres
+          port = 5432
+          dbname = ponyircbot
+          user = postgres
+          password = smokepass
+
+          [server]
+          host = 127.0.0.1
+          port = 1
+
+          [bot]
+          nick = PonyIRCBot-CI
+          ident = ci
+          realname = CI smoke
+          channel = #ci-noop
+          admin_channel = #ci-noop
+          owner = ci
+          owner_pass = ci
+          welcome_msg = ci
+          quit_msg = ci
+          version = ci
+          debug = false
+          IN
+          timeout 25 ./PonyIRCBot ci-bot.ini || true
+      - name: Verify schema + seed landed
+        run: |
+          row=$(PGPASSWORD=smokepass psql -h postgres -U postgres -d ponyircbot -tAc \
+                "SELECT host || ':' || port FROM bot_config WHERE id = 1;")
+          echo "bot_config row: $row"
+          test -n "$row"
