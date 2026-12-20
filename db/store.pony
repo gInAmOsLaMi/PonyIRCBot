@@ -513,20 +513,27 @@ actor DbStore is (
       match \exhaustive\ rows.rows()
       | let rs: Array[aslasql.Row] val =>
         if rs.size() > 0 then
-          let row = rs(0)?
-          let pts = _cell_str(row, 0)
-          let bd = _cell_str(row, 1)
-          sink.say(
-            _pending_chan,
-            "🏆 " + _pending_player + " — Total: " + pts +
-            " pts | Breakdown: " + bd)
-          return
+          try
+            let row = rs(0)?
+            let pts = _cell_str(row, 0)
+            let bd = _cell_str(row, 1)
+            sink.say(
+              _pending_chan,
+              "🏆 " + _pending_player + " — Total: " + pts +
+              " pts | Breakdown: " + bd)
+            return
+          else
+            sink.say(
+              _pending_chan,
+              "🏆 " + _pending_player +
+              " — Wala pa kay puntos sa database. Duwa na gamit ang !games!")
+            return
+          end
         end
-      end
-      sink.say(
-        _pending_chan,
-        "🏆 " + _pending_player +
-        " — Wala pa kay puntos sa database. Duwa na gamit ang !games!")
+        sink.say(
+          _pending_chan,
+          "🏆 " + _pending_player +
+          " — Wala pa kay puntos sa database. Duwa na gamit ang !games!")
     end
 
   fun _handle_top_result(rows: aslasql.Rows val) =>
