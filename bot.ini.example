@@ -26,3 +26,8 @@ welcome_msg = Maayong adlaw!
 quit_msg = Babay!
 version = PonyIRCBot v1.0
 debug = false
+
+# Optional: web portal ports (defaults 8080/8081 when section absent).
+[web]
+http_port = 8080
+live_port = 8081

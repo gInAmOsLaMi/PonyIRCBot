@@ -93,7 +93,7 @@ jobs:
       image: debian:13
     services:
       postgres:
-        image: postgres:17
+        image: postgres:18
         env:
           POSTGRES_USER: ponyircbot
           POSTGRES_PASSWORD: ponyircbot_test
@@ -104,7 +104,7 @@ jobs:
           POSTGRES_HOST_AUTH_METHOD: trust
         ports: ['5432:5432']
         options: >-
-          --health-cmd "pg_isready -U postgres -d ponyircbot"
+          --health-cmd "pg_isready -U ponyircbot -d ponyircbot_test"
           --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v7.0.1
@@ -112,6 +112,8 @@ jobs:
         run: |
           apt-get update -qq
           apt-get install -y -qq --no-install-recommends postgresql-client libssl3 libpq5 libatomic1
+      - name: Init smoke DB (repo's canonical init file, idempotent)
+        run: PGPASSWORD=ponyircbot_test psql -h postgres -U ponyircbot -d postgres -f postgresql/docker-init.sql
       - name: Fetch built binary
         uses: actions/download-artifact@v8
         with:

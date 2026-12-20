@@ -108,7 +108,7 @@ actor Main is DbReadyReceiver
         end
       end
     end
-    ("127.0.0.1", "5436", "ponyircbot", "postgres", "")
+    ("127.0.0.1", "5436", "ponyircbot_test", "ponyircbot", "ponyircbot_test")
 
   be on_db_ready(
     cfg: BotConfig,
@@ -127,7 +127,7 @@ actor Main is DbReadyReceiver
         DbAdmin(net_auth, _db_host, _db_port, _db_name, _db_user, _db_pass)
       _admin_db = admin_db
 
-      let web = WebPortal(listen_auth, _env.out, cfg, admin_db, "8080", "8081")
+      let web = WebPortal(listen_auth, _env.out, cfg, admin_db, cfg.web_http_port, cfg.web_live_port)
 
       let game = GameEngine(cfg, net_auth, _file_auth, game_data, _games_path)
       game.set_trebek_clues(trebek_clues)

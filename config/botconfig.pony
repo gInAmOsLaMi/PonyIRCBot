@@ -22,6 +22,9 @@ class val BotConfig
   let quit_msg: String
   let version: String
   let debug: Bool
+  // Web portal ports (optional [web] ini section; defaults 8080/8081).
+  let web_http_port: String
+  let web_live_port: String
 
   new val create(
     host': String,
@@ -36,7 +39,9 @@ class val BotConfig
     welcome_msg': String,
     quit_msg': String,
     version': String,
-    debug': Bool)
+    debug': Bool,
+    web_http_port': String = "8080",
+    web_live_port': String = "8081")
   =>
     host = host'
     port = port'
@@ -51,6 +56,8 @@ class val BotConfig
     quit_msg = quit_msg'
     version = version'
     debug = debug'
+    web_http_port = web_http_port'
+    web_live_port = web_live_port'
 
 primitive ConfigLoader
   """
@@ -63,6 +70,19 @@ primitive ConfigLoader
       let map = IniParse(file.lines())?
       let srv = map("server")?
       let bot = map("bot")?
+
+      let web_http =
+        try
+          map("web")?("http_port")?
+        else
+          "8080"
+        end
+      let web_live =
+        try
+          map("web")?("live_port")?
+        else
+          "8081"
+        end
 
       BotConfig(
         where host' = srv("host")?,
@@ -77,7 +97,9 @@ primitive ConfigLoader
         welcome_msg' = bot("welcome_msg")?,
         quit_msg' = bot("quit_msg")?,
         version' = bot("version")?,
-        debug' = bot("debug")? == "true"
+        debug' = bot("debug")? == "true",
+        web_http_port' = web_http,
+        web_live_port' = web_live
       )
     else
       error
