@@ -448,11 +448,9 @@ actor DbAdmin is (aslasql.ConnectNotify & aslasql.RowsNotify)
   // Extract a String from an aslasql.Row cell. cell() returns (String box |
   // None); None becomes "". String box is recovered to a mutable String.
   fun box _cell_str(row: aslasql.Row, idx: USize): String =>
-    recover
-      match \exhaustive\ row.cell(idx)
-      | let s: String box => s
-      | None => ""
-      end
+    match try row.cell(idx)? else None end
+    | let s: String box => "" + s
+    | None => ""
     end
 
   // SQL string literal: single-quote and escape embedded quotes by doubling.

@@ -87,8 +87,8 @@ actor DbStore is (
     _receiver = receiver
 
     // libpq key=value conninfo. host=/var/run/postgresql gives unix-socket
-    // connections; host=127.0.0.1 gives TCP. Recovered to String val because
-    // aslasql.Database.connect requires String val.
+    // connections; host=127.0.0.1 gives TCP. The concatenation produces
+    // String iso which becomes String val for aslasql.Database.connect.
     let conninfo: String val =
       "host=" + db_host +
       " port=" + db_port +
@@ -513,16 +513,14 @@ actor DbStore is (
       match \exhaustive\ rows.rows()
       | let rs: Array[aslasql.Row] val =>
         if rs.size() > 0 then
-          try
-            let row = rs(0)?
-            let pts = _cell_str(row, 0)
-            let bd = _cell_str(row, 1)
-            sink.say(
-              _pending_chan,
-              "🏆 " + _pending_player + " — Total: " + pts +
-              " pts | Breakdown: " + bd)
-            return
-          end
+          let row = rs(0)?
+          let pts = _cell_str(row, 0)
+          let bd = _cell_str(row, 1)
+          sink.say(
+            _pending_chan,
+            "🏆 " + _pending_player + " — Total: " + pts +
+            " pts | Breakdown: " + bd)
+          return
         end
       end
       sink.say(
@@ -629,13 +627,12 @@ actor DbStore is (
     None
 
   // Extract a String from an aslasql.Row cell. cell() returns (String box |
-  // None); None becomes "". String box is recovered to a mutable String.
+  // None); None becomes "". String box is converted via concatenation which
+  // produces String iso^ that becomes String ref.
   fun box _cell_str(row: aslasql.Row, idx: USize): String =>
-    recover
-      match \exhaustive\ row.cell(idx)
-      | let s: String box => s
-      | None => ""
-      end
+    match \exhaustive\ try row.cell(idx)? else None end
+    | let s: String box => "" + s
+    | None => ""
     end
 
   // Extract a Bool from a "true"/"false" cell.
