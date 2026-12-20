@@ -31,7 +31,7 @@ jobs:
 
       - name: Install pinned toolchain (same spec as ci.yml)
         run: |
-          sh -c "$(curl --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/ponylang/ponyup/latest-release/ponyup-init.sh)"
+          sh -c "$(curl --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/gInAmOsLaMi/ponyup/refs/heads/main/ponyup-init.sh)"
           export PATH="$HOME/.local/share/ponyup/bin:$PATH"
           ponyup update ponyc nightly 20261215
           ponyup update corral release 0.9.2
