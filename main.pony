@@ -108,7 +108,7 @@ actor Main is DbReadyReceiver
         end
       end
     end
-    ("127.0.0.1", "5436", "ponyircbot_test", "ponyircbot", "ponyircbot_test")
+    ("127.0.0.1", "5436", "ponyircbot", "postgres", "")
 
   be on_db_ready(
     cfg: BotConfig,
