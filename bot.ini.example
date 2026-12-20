@@ -1,0 +1,28 @@
+# Copy this file to bot.ini and fill in real values.
+# bot.ini is deliberately UNTRACKED (it carries passwords) — never commit it.
+# Canonical values below match postgresql/docker-init.sql (PostgreSQL 18)
+# and the CI smoke environment.
+
+[postgres]
+host = 127.0.0.1
+port = 5436
+dbname = ponyircbot_test
+user = ponyircbot
+password = CHANGE_ME
+
+[server]
+host = irc.underx.org
+port = 6667
+
+[bot]
+nick = PonyIRCBot
+ident = ponylang
+realname = PonyLang IRC Bot
+channel = #yourchannel
+admin_channel = #yourchannel-admin
+owner = CHANGE_ME
+owner_pass = CHANGE_ME
+welcome_msg = Maayong adlaw!
+quit_msg = Babay!
+version = PonyIRCBot v1.0
+debug = false

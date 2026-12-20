@@ -1,0 +1,6 @@
+# Copy this file to users.ini (UNTRACKED — carries user passwords).
+# Format: one username = password pair per line under [users].
+# Loaded by commands.UserStore (commands/commands.pony:58).
+
+[users]
+# example_user = change_me
