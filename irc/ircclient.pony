@@ -110,7 +110,18 @@ actor IrcClient is
     _send_raw("USER " + _cfg.ident + " 0 * :" + _cfg.realname + "\r\n")
 
   fun ref _on_connection_failure(reason: ConnectionFailureReason) =>
-    None
+    match \exhaustive\ reason
+    | ConnectionFailedDNS =>
+      _out.print("[IRC] DNS resolution failed for " + _cfg.host + ":" + _cfg.port)
+    | ConnectionFailedTCP =>
+      _out.print("[IRC] TCP connection failed to " + _cfg.host + ":" + _cfg.port)
+    | ConnectionFailedSSL =>
+      _out.print("[IRC] SSL handshake failed to " + _cfg.host + ":" + _cfg.port)
+    | ConnectionFailedTimeout =>
+      _out.print("[IRC] connection timed out to " + _cfg.host + ":" + _cfg.port)
+    | ConnectionFailedTimerError =>
+      _out.print("[IRC] connect timer error to " + _cfg.host + ":" + _cfg.port)
+    end
 
   be quit(reason: String = "") =>
     let msg = if reason.size() > 0 then reason else _cfg.quit_msg end
@@ -248,4 +259,4 @@ actor IrcClient is
     end
 
   fun ref _on_closed() =>
-    None
+    _out.print("[IRC] connection closed")

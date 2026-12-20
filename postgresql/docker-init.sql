@@ -1,4 +1,4 @@
-CREATE DATABASE ponyircbot_test;
+SELECT 'CREATE DATABASE ponyircbot_test' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'ponyircbot_test')\gexec
 
 DO $$
 BEGIN

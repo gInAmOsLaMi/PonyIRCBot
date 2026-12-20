@@ -6,9 +6,9 @@ services:
     container_name: ponyircbot-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: postgres
+      POSTGRES_USER: ponyircbot
       POSTGRES_PASSWORD: ponyircbot_test
-      POSTGRES_DB: ponyircbot
+      POSTGRES_DB: ponyircbot_test
       POSTGRES_HOST_AUTH_METHOD: trust
     ports:
       - "127.0.0.1:5436:5432"

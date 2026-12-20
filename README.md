@@ -76,10 +76,10 @@ PonyIRCBot/
 
 ## Setup, Build & Run
 
-1. **Create the PostgreSQL database**:
+1. **Create the PostgreSQL database** (canonical target: `postgresql/docker-init.sql`):
    ```bash
-   sudo -u postgres psql -c "ALTER USER postgres WITH PASSWORD 'yourdbpass';"
-   sudo -u postgres psql -c "CREATE DATABASE ponyircbot;"
+   sudo -u postgres psql -c "CREATE ROLE ponyircbot WITH LOGIN SUPERUSER PASSWORD 'ponyircbot_test';"
+   sudo -u postgres psql -c "CREATE DATABASE ponyircbot_test OWNER ponyircbot;"
    ```
 
 2. **Fetch dependencies and compile**:

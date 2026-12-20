@@ -159,6 +159,9 @@ actor Main is DbReadyReceiver
     match _db
     | let d: DbStore => d.close()
     end
+    match _admin_db
+    | let d: DbAdmin => d.close()
+    end
 
   fun tag _parse_vars(vars: Array[String] val): Map[String, String] =>
     let out = Map[String, String]
