@@ -19,3 +19,8 @@ interface tag DbReadyReceiver
 
 interface tag GameDataReceiver
   be on_game_data_reloaded(game_data: GameData)
+
+// Signalled by DbMigrator once all ini/json seed data has been fired into the
+// database. DbStore then proceeds to load botconfig (step 2).
+interface tag MigrationReceiver
+  be on_migration_done()

@@ -14,8 +14,14 @@ use @chmod[I32](path: Pointer[U8] tag, mode: U32)
 
 actor Main is DbReadyReceiver
   """
-  Entry point for PonyIRCBot with automatic ~/.pgpass creation (0600),
-  PostgreSQL 18 migration, multi-bot IRC game engine, and Web Portal.
+  Entry point for PonyIRCBot with PostgreSQL 18 migration (aslasql/ponypq),
+  multi-bot IRC game engine, and Web Portal.
+
+  aslasql/ponypq carries the password inside the libpq conninfo
+  ("host=... port=... dbname=... user=... password=..."), so ~/.pgpass is no
+  longer required for DB auth. The pgpass bootstrap is simplified: if
+  bot.ini lacks a [postgres] section, fall back to the canonical test values
+  instead of writing ~/.pgpass.
   """
   let _env: Env
   let _file_auth: FileAuth
@@ -42,17 +48,15 @@ actor Main is DbReadyReceiver
     let vars = _parse_vars(env.vars)
     let home = try vars("HOME")? else "" end
 
-    _bootstrap_pgpass(f_auth, ini_p, home)
-
     (_db_host, _db_port, _db_name, _db_user, _db_pass) =
-      _read_pgpass(f_auth, home)
+      _read_db_config(f_auth, ini_p, home)
     _env.out.print(
       "Connecting DB -> " + _db_host + ":" + _db_port +
       " db=" + _db_name + " user=" + _db_user)
 
     _db =
       DbStore(
-        TCPConnectAuth(env.root),
+        _env.out,
         f_auth,
         _db_host,
         _db_port,
@@ -64,8 +68,15 @@ actor Main is DbReadyReceiver
         _cmds_path,
         _games_path)
 
-  fun tag _bootstrap_pgpass(f_auth: FileAuth, ini_p: String, home: String) =>
-    if home.size() == 0 then return end
+  // Read [postgres] from bot.ini. Falls back to canonical test values if the
+  // section or HOME is absent. Password travels in conninfo (aslasql/ponypq),
+  // so ~/.pgpass is not written anymore.
+  fun tag _read_db_config(
+    f_auth: FileAuth,
+    ini_p: String,
+    home: String)
+    : (String, String, String, String, String)
+  =>
     try
       match OpenFile(FilePath(f_auth, ini_p))
       | let ini_file: File =>
@@ -76,36 +87,7 @@ actor Main is DbReadyReceiver
         let d = pg_sec("dbname")?
         let u = pg_sec("user")?
         let pw = pg_sec("password")?
-
-        let pgpass_str: String = home + "/.pgpass"
-        match CreateFile(FilePath(f_auth, pgpass_str))
-        | let out_file: File =>
-          out_file.set_length(0)
-          out_file.print(h + ":" + po + ":" + d + ":" + u + ":" + pw)
-          out_file.dispose()
-          @chmod(pgpass_str.cstring(), 0x180)
-        end
-      end
-    end
-
-  fun tag _read_pgpass(
-    f_auth: FileAuth,
-    home: String)
-    : (String, String, String, String, String)
-  =>
-    try
-      if home.size() == 0 then error end
-      let pgpass_str: String = home + "/.pgpass"
-      match OpenFile(FilePath(f_auth, pgpass_str))
-      | let file: File =>
-        for line in file.lines() do
-          let clean: String val = consume line
-          if (clean.size() == 0) or clean.at("#", 0) then continue end
-          let parts: Array[String] val = clean.split(":")
-          if parts.size() >= 5 then
-            return (parts(0)?, parts(1)?, parts(2)?, parts(3)?, parts(4)?)
-          end
-        end
+        return (h, po, d, u, pw)
       end
     end
     ("127.0.0.1", "5436", "ponyircbot_test", "ponyircbot", "ponyircbot_test")
@@ -124,10 +106,23 @@ actor Main is DbReadyReceiver
       let listen_auth = TCPListenAuth(_env.root)
 
       let admin_db =
-        DbAdmin(net_auth, _db_host, _db_port, _db_name, _db_user, _db_pass)
+        DbAdmin(
+          _env.out,
+          _db_host,
+          _db_port,
+          _db_name,
+          _db_user,
+          _db_pass)
       _admin_db = admin_db
 
-      let web = WebPortal(listen_auth, _env.out, cfg, admin_db, cfg.web_http_port, cfg.web_live_port)
+      let web =
+        WebPortal(
+          listen_auth,
+          _env.out,
+          cfg,
+          admin_db,
+          cfg.web_http_port,
+          cfg.web_live_port)
 
       let game = GameEngine(cfg, net_auth, _file_auth, game_data, _games_path)
       game.set_trebek_clues(trebek_clues)

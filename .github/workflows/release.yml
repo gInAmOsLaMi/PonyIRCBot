@@ -33,7 +33,7 @@ jobs:
         run: |
           sh -c "$(curl --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/gInAmOsLaMi/ponyup/refs/heads/main/ponyup-init.sh)"
           export PATH="$HOME/.local/share/ponyup/bin:$PATH"
-          ponyup update ponyc nightly 20261215
+          ponyup update ponyc nightly 20261219
           ponyup update corral release 0.9.2
           ponyc --version
           corral version
@@ -52,7 +52,7 @@ jobs:
           files: ./PonyIRCBot
           body: |
             linux-x86-64 (Debian 13 glibc) binary built with
-            ponyc nightly-20261215. Requires libssl + libpq + libatomic at runtime
+            ponyc nightly-20261219. Requires libssl + libpq + libatomic at runtime
             (`apt install libpq5 libssl3 libatomic1` or distro equivalents).
             Deploy with the usual ritual — never overwrite a running binary:
             `cp PonyIRCBot.new PATH && mv PATH` then relaunch.

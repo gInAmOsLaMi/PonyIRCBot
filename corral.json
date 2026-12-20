@@ -6,8 +6,12 @@
       "version": "0.16.0"
     },
     {
-      "locator": "github.com/gInAmOsLaMi/postgres.git",
-      "version": "ad43f8ca22f289ca678def91f2effaeb53c29494"
+      "locator": "github.com/gInAmOsLaMi/aslasql.git",
+      "version": "0.1.0"
+    },
+    {
+      "locator": "github.com/gInAmOsLaMi/ponypq.git",
+      "version": "0.1.0"
     },
     {
       "locator": "github.com/gInAmOsLaMi/hobby.git",

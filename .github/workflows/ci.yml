@@ -3,7 +3,7 @@ name: CI
 # Doctrine (shared with pony-webframework, Dec 2026):
 # - Debian 13 only. No Alpine (musl breaks binary teardown — proven on
 #   pony-webframework CI), no Ubuntu.
-# - Compiler pinned to nightly-20261215 x86_64-linux-debian13: the EXACT
+# - Compiler pinned to nightly-20261219 x86_64-linux-debian13: the EXACT
 #   build this project's box runs (ponyup show: selected ponyc). Upstream
 #   publishes NO debian13 build on the release channel — verified — so
 #   the pin lives on the nightly channel by date. Switch to the fleet
@@ -42,7 +42,7 @@ jobs:
             build-essential clang git curl ca-certificates unzip \
             libssl-dev libpq-dev
 
-      - name: Install pinned ponyc (nightly-20261215, debian13)
+      - name: Install pinned ponyc (nightly-20261219, debian13)
         # ponyup is the ONLY verified resolver for debian13 builds: they are
         # not GitHub-release assets of ponylang/ponyc (checked), and ponyup
         # on a Debian 13 host resolves exactly this (our box runs it).
@@ -51,7 +51,7 @@ jobs:
         run: |
           sh -c "$(curl --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/gInAmOsLaMi/ponyup/refs/heads/main/ponyup-init.sh)"
           export PATH="$HOME/.local/share/ponyup/bin:$PATH"
-          ponyup update ponyc nightly 20261215
+          ponyup update ponyc nightly 20261219
           ponyup default x86_64-linux-debian13 2>/dev/null || true
           echo "$HOME/.local/share/ponyup/bin" >> "$GITHUB_PATH"
           ponyc --version
