@@ -535,6 +535,7 @@ actor DbStore is (
           "🏆 " + _pending_player +
           " — Wala pa kay puntos sa database. Duwa na gamit ang !games!")
     end
+  end
 
   fun _handle_top_result(rows: aslasql.Rows val) =>
     match _pending_sink
